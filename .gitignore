@@ -1,5 +1,10 @@
-musics/
+# Secrets et données propres à chaque machine
 .env
-
 channels.json
 playlists.json
+musics/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

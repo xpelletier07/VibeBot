@@ -1,4 +1,5 @@
 import os
+import shutil
 import json
 import random
 import asyncio
@@ -12,10 +13,33 @@ from dotenv import load_dotenv
 load_dotenv()  # charge le fichier .env qui contient ton token
 
 TOKEN = os.getenv("DISCORD_TOKEN")
-FFMPEG_PATH = os.getenv("FFMPEG_PATH")  # optionnel : chemin complet vers ffmpeg.exe si le PATH ne marche pas
-MUSIC_FOLDER = os.path.join(os.path.dirname(__file__), "musics")
-PLAYLISTS_FILE = os.path.join(os.path.dirname(__file__), "playlists.json")
-CHANNELS_FILE = os.path.join(os.path.dirname(__file__), "channels.json")  # salon de commandes par serveur
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MUSIC_FOLDER = os.path.join(BASE_DIR, "musics")
+os.makedirs(MUSIC_FOLDER, exist_ok=True)
+
+
+def find_ffmpeg():
+    """
+    Trouve ffmpeg sur n'importe quelle machine, dans cet ordre :
+    1. FFMPEG_PATH dans le .env (si défini)
+    2. ffmpeg installé dans le PATH
+    3. ffmpeg fourni par le paquet pip imageio-ffmpeg (aucune installation manuelle)
+    """
+    env_path = os.getenv("FFMPEG_PATH")
+    if env_path:
+        return env_path
+    if shutil.which("ffmpeg"):
+        return "ffmpeg"
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"  # discord.py affichera une erreur claire si introuvable
+
+
+FFMPEG_PATH = find_ffmpeg()
+PLAYLISTS_FILE = os.path.join(BASE_DIR, "playlists.json")
+CHANNELS_FILE = os.path.join(BASE_DIR, "channels.json")  # salon de commandes par serveur
 PREFIX = "!"
 
 intents = discord.Intents.default()
@@ -107,10 +131,7 @@ def play_file(voice_client, guild_id, filename, after_callback, text_channel=Non
         return
 
     try:
-        if FFMPEG_PATH:
-            source = discord.FFmpegPCMAudio(filepath, executable=FFMPEG_PATH)
-        else:
-            source = discord.FFmpegPCMAudio(filepath)
+        source = discord.FFmpegPCMAudio(filepath, executable=FFMPEG_PATH)
     except Exception as e:
         print(f"[ERREUR] Impossible de créer la source audio pour {filepath} : {e}")
         notify(text_channel, f"⚠️ Impossible de lire `{filename}` (ffmpeg introuvable ou fichier corrompu). "
@@ -580,5 +601,8 @@ async def stop(ctx):
     else:
         await ctx.send("Le bot n'est pas connecté à un salon vocal.")
 
+
+if not TOKEN:
+    raise SystemExit("DISCORD_TOKEN manquant : copie .env.example en .env et colle ton token dedans.")
 
 bot.run(TOKEN)

@@ -1,62 +1,49 @@
 # SoundBot — Bot Discord pour jouer des mp3 custom
 
-## Étape 3 — Installer les outils nécessaires sur ton ordinateur
+## Installation (sur n'importe quel PC Windows)
 
-Il te faut deux choses installées sur ta machine :
+1. **Installer Python 3.10+** depuis https://www.python.org/downloads/ en cochant **"Add Python to PATH"**.
+2. **Récupérer le projet** :
+   ```
+   git clone https://github.com/xpelletier07/VibeBot.git
+   ```
+   (ou télécharger le ZIP depuis GitHub et le dézipper).
+3. **Double-cliquer sur `lancer.bat`**. Au premier lancement :
+   - il crée le fichier `.env` et l'ouvre dans le Bloc-notes → colle ton token Discord à la place de
+     `colle_ton_token_ici`, enregistre, puis relance `lancer.bat` ;
+   - il crée un environnement Python isolé (`.venv`) et installe tout ce qu'il faut, **ffmpeg compris**
+     (plus besoin de l'installer à la main ni de toucher au PATH).
+4. **Mettre tes sons** `.mp3` dans le dossier `musics/` (créé automatiquement). Pas besoin de relancer le bot
+   quand tu en ajoutes.
 
-### a) Python (3.9 ou plus récent)
-Télécharge-le sur https://www.python.org/downloads/
-Pendant l'installation sur Windows, coche bien la case **"Add Python to PATH"**.
+Si tout va bien, la fenêtre affiche `TonBot#1234 est connecté et prêt.` et le bot apparaît en ligne.
 
-Vérifie l'installation dans un terminal :
+Pour mettre à jour le bot plus tard : `git pull` dans le dossier, puis relancer `lancer.bat`.
+
+Le fichier `.env` ne doit **jamais** être partagé ou publié en ligne — c'est la clé qui contrôle ton bot.
+
+### Ce qui reste propre à chaque machine (non envoyé sur GitHub)
+- `.env` (le token), `musics/` (les sons), `playlists.json` et `channels.json` (playlists et salon dédié).
+- Si ton ami héberge le bot, il doit donc copier les mp3 dans **son** dossier `musics/` et refaire `!setchannel`.
+
+## Faire tourner le bot sur ton PC **et** chez un ami
+
+Un même token ne doit tourner que sur **un seul PC à la fois** : sinon chaque commande est exécutée deux fois
+et les deux copies se battent pour le salon vocal. Deux façons de faire :
+
+- **Un seul bot, un seul hébergeur** (le plus simple) : tu donnes le token à ton ami en privé, il lance le
+  bot chez lui, et tu ne le lances chez toi que quand le sien est éteint (pour tester, par exemple).
+- **Deux bots** : chacun crée sa propre application sur le Developer Portal (avec son propre token) et
+  l'invite sur le serveur. Les deux peuvent alors tourner en même temps — dans ce cas, mets-les sur des
+  salons de commandes différents (`!setchannel`) pour qu'ils ne répondent pas aux mêmes messages.
+
+### Installation manuelle (Mac / Linux, ou sans `lancer.bat`)
 ```
-python --version
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt     # Windows : .venv\Scripts\pip
+cp .env.example .env                          # puis mets ton token dedans
+.venv/bin/python main.py
 ```
-
-### b) FFmpeg (obligatoire pour que le bot puisse "streamer" l'audio)
-- **Windows** : télécharge une build sur https://www.gyan.dev/ffmpeg/builds/ (choisis "release full"),
-  dézippe le dossier, puis ajoute le sous-dossier `bin` à ta variable d'environnement PATH.
-- **Mac** : `brew install ffmpeg`
-- **Linux (Ubuntu/Debian)** : `sudo apt install ffmpeg`
-
-Vérifie avec :
-```
-ffmpeg -version
-```
-
-## Étape 4 — Installer les librairies Python du bot
-
-Dans le dossier du projet (celui qui contient `main.py`), ouvre un terminal et lance :
-
-```
-pip install -r requirements.txt
-```
-
-## Étape 5 — Configurer ton token
-
-1. Renomme le fichier `.env.example` en `.env`
-2. Ouvre-le et remplace `colle_ton_token_ici` par le token copié à l'étape 1
-   (celui du Discord Developer Portal, onglet Bot)
-
-Ce fichier `.env` ne doit **jamais** être partagé ou publié en ligne — c'est la clé qui contrôle ton bot.
-
-## Étape 6 — Ajouter tes sons
-
-Mets simplement tes fichiers `.mp3` dans le dossier `musics/`.
-Tu peux en ajouter, en enlever, les renommer à tout moment — pas besoin de relancer le bot pour les nouveaux
-fichiers, ils seront détectés à chaque commande `!list` ou `!playlist`.
-
-## Étape 7 — Lancer le bot
-
-```
-python main.py
-```
-
-Si tout va bien, tu verras dans le terminal :
-```
-TonBot#1234 est connecté et prêt.
-```
-Et le bot apparaîtra "en ligne" dans ton serveur Discord.
 
 ## Ajouter le bot à un serveur et lui dédier un salon
 
@@ -127,7 +114,9 @@ Si tu veux qu'il tourne 24/7 sans garder ton PC allumé, il faudra l'héberger s
 
 - **"Le bot ne rejoint pas le vocal"** → vérifie que PyNaCl est bien installé (`pip install pynacl`), il est
   normalement inclus via `discord.py[voice]`.
-- **"Le bot rejoint mais aucun son ne sort"** → vérifie que ffmpeg est bien accessible depuis le terminal
-  (`ffmpeg -version`). Si Windows ne le trouve pas, redémarre ton terminal après avoir modifié le PATH.
+- **"Le bot rejoint mais aucun son ne sort"** → relance `lancer.bat` pour réinstaller les dépendances
+  (ffmpeg est fourni par le paquet `imageio-ffmpeg`). Tu peux aussi forcer un ffmpeg précis avec
+  `FFMPEG_PATH=` dans le `.env`.
+- **"Chaque commande est exécutée deux fois"** → le bot tourne sur deux PC avec le même token, éteins-en un.
 - **"discord.py ne trouve pas mon message"** → vérifie que l'intent `MESSAGE CONTENT INTENT` est bien activé
   dans le Developer Portal (étape 1).
