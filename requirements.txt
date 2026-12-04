@@ -1,3 +1,6 @@
 discord.py[voice]>=2.4.0
+# davey 0.2.0 change l'API de chiffrement vocal (DAVE) et n'est pas encore géré par discord.py 2.7.1 :
+# le bot rejoint le vocal mais aucun son n'est entendu. À retirer quand discord.py le supportera.
+davey>=0.1.0,<0.2.0
 python-dotenv>=1.0.0
 imageio-ffmpeg>=0.5.1
